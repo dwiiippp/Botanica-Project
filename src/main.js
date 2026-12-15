@@ -45,7 +45,7 @@ let motionPaused = reducedMotion.matches;
 let reducedMotionActive = reducedMotion.matches;
 
 const activeObject = () => (viewerMode === 'bouquet' ? bouquet : flower);
-const fitForMode = () => fitCamera(camera, window.innerWidth, window.innerHeight, viewerMode === 'bouquet' ? 'bouquet' : currentSpecimen().id);
+const fitForMode = () => fitCamera(camera, canvas.clientWidth, canvas.clientHeight, viewerMode === 'bouquet' ? 'bouquet' : currentSpecimen().id);
 
 function syncMotionToggle() {
   motionToggle.textContent = motionPaused ? 'RESUME MOTION' : 'PAUSE MOTION';
@@ -315,8 +315,8 @@ function animate() {
 }
 
 function handleResize() {
-  const width = window.innerWidth;
-  const height = window.innerHeight;
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
   if (orbitActive && orbitController) {
     orbitController.resize(width, height);
   } else {
