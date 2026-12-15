@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BOTANICA capture harness</title>
+    <style>
+      html, body, canvas { width: 100%; height: 100%; margin: 0; display: block; overflow: hidden; background: #08090b; }
+    </style>
+  </head>
+  <body>
+    <canvas id="capture"></canvas>
+    <script type="module">
+      import * as THREE from '/node_modules/three/build/three.module.js';
+      import { createScene } from '/src/core/Scene.js';
+      import { createRenderer } from '/src/core/Renderer.js';
+      import { Flower } from '/src/flowers/Flower.js';
+       import { dahliaRayPoint, petalPoint, rosePetalPoint } from '/src/flowers/FlowerGeometry.js';
+
+      const canvas = document.querySelector('#capture');
+      const renderer = createRenderer(canvas);
+      const scene = createScene();
+      const params = new URLSearchParams(location.search);
+       const flower = new Flower({
+        seed: 33,
+        variant: params.get('variant') || 'peony',
+        mobile: params.get('mobile') === '1',
+       });
+       window.auditFlower = flower;
+       const surfacePoint = flower.variant === 'dahlia' ? dahliaRayPoint : flower.variant === 'rose' ? rosePetalPoint : petalPoint;
+      flower.setGrowth(params.has('growth') ? Number(params.get('growth')) : 1);
+      scene.add(flower.group);
+      const camera = new THREE.PerspectiveCamera(31, innerWidth / innerHeight, 0.05, 100);
+      const center = flower.bloom.localToWorld(new THREE.Vector3(0, 0.2, 0));
+      const views = {
+        hero: () => [new THREE.Vector3(-1.2, 2.23, 8.7), new THREE.Vector3(-1.2, 1.78, 0), 34],
+        threeQuarter: () => [center.clone().add(new THREE.Vector3(3.8, 1.4, 5.8)), center, 37],
+        petal: () => {
+          const item = flower.petals[2];
+           const focus = item.petal.localToWorld(surfacePoint(0.72, 0.12, item.spec));
+          return [focus.clone().add(new THREE.Vector3(0.2, 0.55, 2.2)), focus, 22];
+        },
+        edge: () => {
+          const item = flower.petals[0];
+           const focus = item.petal.localToWorld(surfacePoint(0.91, 0.96, item.spec));
+          return [focus.clone().add(new THREE.Vector3(0.4, 0.3, 1.3)), focus, 19];
+        },
+        overlap: () => [center.clone().add(new THREE.Vector3(0.15, 0.85, 3.6)), center, 34],
+        center: () => [center.clone().add(new THREE.Vector3(0.05, 0.48, 1.65)), center, 23],
+        side: () => [center.clone().add(new THREE.Vector3(5.6, 0.2, 0.1)), center, 36],
+        back: () => [center.clone().add(new THREE.Vector3(0.1, 0.5, -5.6)), center, 36],
+      };
+      window.setAuditView = (name) => {
+        const [position, target, fov] = views[name]();
+        camera.position.copy(position);
+        camera.fov = fov;
+        camera.aspect = innerWidth / innerHeight;
+        camera.lookAt(target);
+        camera.updateProjectionMatrix();
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, params.get('mobile') === '1' ? 1.5 : 2));
+        renderer.setSize(innerWidth, innerHeight);
+        renderer.render(scene, camera);
+        window.auditStats = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
+      };
+       window.setAuditGrowth = (progress) => {
+        flower.setGrowth(progress);
+        window.setAuditView('hero');
+       };
+       window.setAuditMonochrome = () => {
+         const material = new THREE.MeshStandardMaterial({ color: '#bdb8b0', roughness: 0.86, side: THREE.DoubleSide });
+         flower.group.traverse((object) => {
+           if (!object.isMesh) return;
+           object.material = material;
+           if (!object.isInstancedMesh || !object.instanceColor) return;
+           for (let i = 0; i < object.count; i++) object.setColorAt(i, new THREE.Color('#d0cbc3'));
+           object.instanceColor.needsUpdate = true;
+         });
+         window.setAuditView('hero');
+       };
+      window.setAuditView(new URLSearchParams(location.search).get('view') || 'overlap');
+    </script>
+  </body>
+</html>

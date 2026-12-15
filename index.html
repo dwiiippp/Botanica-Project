@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#08090b" />
+    <meta name="description" content="BOTANICA, an interactive generative botanical collection." />
+    <title>BOTANICA, Generative Botanical Study</title>
+  </head>
+  <body>
+    <div class="app-shell" id="app-shell">
+      <div class="scene-shell" id="scene-stage">
+        <canvas id="scene" aria-label="Interactive featured flower. Use arrow keys to rotate, or choose View in 3D for camera controls." tabindex="0"></canvas>
+      </div>
+
+      <main id="landing-view" class="landing-view">
+        <section class="hero-section" id="hero" aria-labelledby="hero-title">
+          <header class="topbar">
+            <a class="wordmark" href="#hero" aria-label="Botanica home">BOTANICA<span>®</span></a>
+            <nav class="page-nav" aria-label="Main navigation">
+              <a href="#collection">Collection</a>
+            </nav>
+            <button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false">PAUSE MOTION</button>
+            <button class="mode-toggle" id="mode-toggle" type="button" aria-label="Switch to bouquet view">VIEW BOUQUET</button>
+            <div class="topbar-note">GENERATIVE BOTANICAL STUDY <i></i> <span id="specimen-number">001</span></div>
+          </header>
+
+          <div class="hero-copy">
+            <p class="eyebrow">DIGITAL FLORA / VOL. 01</p>
+            <h1 id="hero-title">Nature, <em>reimagined.</em></h1>
+            <p class="description">A living study of form, light, and organic motion.<br />Built from mathematics. Brought to life with code.</p>
+
+            <div class="featured-specimen" id="featured-viewer" aria-live="polite">
+              <p class="featured-kicker">CURRENT SPECIMEN</p>
+              <h2 id="specimen-name">Imperial Camellia</h2>
+              <p class="featured-botanical" id="specimen-botanical">Camellia japonica</p>
+              <p class="featured-description" id="specimen-description">A formal layered bloom with rounded petals and a bright central stamen crown.</p>
+              <div class="featured-actions">
+                <button class="view-in-3d" id="view-in-3d" type="button">VIEW IN 3D</button>
+              </div>
+            </div>
+
+            <nav class="specimen-nav" aria-label="Featured flower navigation">
+              <button class="specimen-step" id="specimen-previous" type="button" aria-label="Previous flower">PREV</button>
+              <span class="specimen-position"><span id="specimen-number-inline">001</span> / 004</span>
+              <button class="specimen-step" id="specimen-next" type="button" aria-label="Next flower">NEXT</button>
+            </nav>
+          </div>
+
+          <footer class="hero-footer">
+            <a class="interaction-hint" href="#collection"><span class="mouse-icon" aria-hidden="true"></span> MEET THE COLLECTION</a>
+            <button class="growth-replay" id="growth-replay" type="button" aria-label="Replay flower growth">REPLAY</button>
+            <div class="status"><span class="status-dot" aria-hidden="true"></span><span class="status-label">LAYERED SPECIMEN</span><span class="status-divider">/</span><span id="fps">LIVE</span></div>
+          </footer>
+        </section>
+
+        <section class="collection-section" id="collection" aria-labelledby="collection-title">
+          <header class="collection-heading">
+            <p class="eyebrow">THE COLLECTION / 001—004</p>
+            <h2 id="collection-title">Four studies<br /><em>of the bloom.</em></h2>
+            <p class="collection-intro">Each specimen explores a different architecture of petals, from layered rosettes to a tightly folded center.</p>
+          </header>
+          <ul class="collection-list" id="collection-list" aria-label="Available flower specimens"></ul>
+          <footer class="collection-footer" id="about">
+            <span>BOTANICA®</span>
+            <p>A generative study of botanical form.</p>
+            <a href="#hero">Back to the featured flower</a>
+          </footer>
+        </section>
+      </main>
+
+      <section class="orbit-viewer" id="orbit-viewer" aria-label="Focused 3D flower viewer" hidden>
+        <header class="orbit-toolbar">
+          <button class="return-button" id="return-to-collection" type="button">RETURN TO COLLECTION</button>
+          <div class="orbit-identity" aria-live="polite">
+            <span class="orbit-kicker">IN FOCUS / <span id="orbit-specimen-number">001</span></span>
+            <span class="orbit-title" id="orbit-specimen-name">Imperial Camellia</span>
+          </div>
+        </header>
+        <p class="orbit-hint">DRAG TO ORBIT <span aria-hidden="true">/</span> SCROLL OR PINCH TO ZOOM <span aria-hidden="true">/</span> ESC TO RETURN</p>
+        <div class="orbit-controls">
+          <p class="orbit-instruction">Use mouse to orbit, WASD to move, ESC to return</p>
+          <p class="orbit-ui">3D VIEW</p>
+          <p class="orbit-ui-prompt">Move object with drag or WASD keys. Press Esc to exit to main page.</p>
+        </div>
+      </section>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
