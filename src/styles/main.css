@@ -240,8 +240,8 @@ body.orbit-mode .orbit-viewer { display: block; }
   .topbar-note { grid-column: 1 / -1; grid-row: 2; justify-self: start; font-size: 8px; }
   .motion-toggle { grid-column: 3; grid-row: 1; min-height: 44px; }
   .mode-toggle { grid-column: 4; grid-row: 1; min-height: 44px; }
-  .hero-section { min-height: auto; display: grid; grid-template-rows: 100vh auto; }
-  .hero-copy { position: relative; top: auto; left: auto; z-index: 3; width: 100%; padding: 24px 18px; transform: none; background: linear-gradient(180deg, rgba(8,9,11,.95), var(--ink)); }
+  .hero-section { min-height: 100vh; overflow: visible; }
+  .hero-copy { position: absolute; bottom: auto; top: 100vh; left: 0; z-index: 3; width: 100%; padding: 24px 18px; transform: none; background: linear-gradient(180deg, rgba(8,9,11,.95), var(--ink)); }
   .eyebrow { margin-bottom: 12px; font-size: 8px; }
   h1 { max-width: 10ch; font-size: clamp(43px, 11.8vw, 66px); }
   .description { max-width: 34ch; margin-top: 12px; font-size: 11px; line-height: 1.65; }
