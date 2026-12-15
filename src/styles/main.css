@@ -146,8 +146,8 @@ button:focus-visible, a:focus-visible, canvas:focus-visible { outline: 2px solid
 h1, h2, p { text-wrap: pretty; }
 h1 { max-width: 9ch; margin: 0; font-size: clamp(48px, 5.1vw, 76px); line-height: .97; letter-spacing: -.075em; font-weight: 600; }
 h1 em, .collection-heading h2 em { color: var(--rose); font-weight: 400; font-style: italic; }
-.description { max-width: 38ch; margin: 22px 0 0; color: var(--muted); font-size: 12px; line-height: 1.85; letter-spacing: .01em; }
-.featured-specimen { max-width: 390px; margin-top: 36px; padding-top: 17px; border-top: 1px solid var(--rule); }
+.description { max-width: 38ch; margin: 16px 0 0; color: var(--muted); font-size: 12px; line-height: 1.85; letter-spacing: .01em; }
+.featured-specimen { max-width: 390px; margin-top: 24px; padding-top: 17px; border-top: 1px solid var(--rule); }
 .featured-kicker { margin: 0 0 8px; color: var(--quiet); font-size: 8px; }
 .featured-specimen h2 { margin: 0; color: #f4e9ed; font-size: 19px; line-height: 1.2; letter-spacing: -.025em; font-weight: 600; }
 .featured-botanical { margin: 5px 0 0; color: var(--muted); font: 10px var(--mono); letter-spacing: .04em; }
@@ -234,11 +234,12 @@ body.orbit-mode .orbit-viewer { display: block; }
 @media (max-width: 680px) {
   .scene-shell { height: 100vh; background: radial-gradient(ellipse at 50% 63%, rgba(92,30,63,.18), transparent 43%), var(--ink); }
   .scene-shell::after { background: linear-gradient(180deg, rgba(8,9,11,.88), rgba(8,9,11,.18) 39%, transparent 67%, rgba(8,9,11,.4)); }
-  .topbar { top: 12px; left: 18px; right: 18px; display: grid; grid-template-columns: 1fr auto; gap: 10px; }
-  .wordmark { font-size: 12px; }
+  .topbar { top: 12px; left: 18px; right: 18px; display: grid; grid-template-columns: auto 1fr auto auto; gap: 10px; align-items: center; }
+  .wordmark { font-size: 12px; grid-column: 1; }
   .page-nav { display: none; }
   .topbar-note { grid-column: 1 / -1; grid-row: 2; justify-self: start; font-size: 8px; }
-  .motion-toggle { grid-column: 2; grid-row: 1; min-height: 44px; }
+  .motion-toggle { grid-column: 3; grid-row: 1; min-height: 44px; }
+  .mode-toggle { grid-column: 4; grid-row: 1; min-height: 44px; }
   .hero-section { min-height: auto; display: grid; grid-template-rows: 100vh auto; }
   .hero-copy { position: relative; top: auto; left: auto; z-index: 3; width: 100%; padding: 24px 18px; transform: none; background: linear-gradient(180deg, rgba(8,9,11,.95), var(--ink)); }
   .eyebrow { margin-bottom: 12px; font-size: 8px; }
