@@ -15,6 +15,7 @@ export function fitCamera(camera,width,height,specimen='camellia') {
   const mobile=width<=820;
   const framing=FRAMING[specimen] ?? FRAMING.camellia;
   camera.aspect=aspect;
+  camera.fov=34;
   const distance=mobile
     ? Math.max(framing.mobileMin, framing.mobileExtent/(2*Math.tan(THREE.MathUtils.degToRad(17))*aspect))
     : Math.max(framing.desktopMin, framing.desktopExtent/(2*Math.tan(THREE.MathUtils.degToRad(17))*aspect));
@@ -23,4 +24,28 @@ export function fitCamera(camera,width,height,specimen='camellia') {
   const y=mobile ? framing.mobileTarget : framing.desktopTarget;
   camera.position.set(x,y+0.45,distance); camera.lookAt(x,y,0);
   camera.updateProjectionMatrix();
+}
+
+export function fitCameraToObject(camera, object, width, height, { fillRatio = 0.7, fov = 42 } = {}) {
+  const bounds = new THREE.Box3().setFromObject(object);
+  if (bounds.isEmpty()) return null;
+
+  const size = bounds.getSize(new THREE.Vector3());
+  const target = bounds.getCenter(new THREE.Vector3());
+  const aspect = width / height;
+  const verticalHalfFov = THREE.MathUtils.degToRad(fov / 2);
+  const horizontalHalfFov = Math.atan(Math.tan(verticalHalfFov) * aspect);
+  const depthAllowance = size.z / 2;
+  const distance = depthAllowance + Math.max(
+    (size.y / 2) / (Math.tan(verticalHalfFov) * fillRatio),
+    (size.x / 2) / (Math.tan(horizontalHalfFov) * fillRatio),
+  );
+
+  camera.aspect = aspect;
+  camera.fov = fov;
+  camera.position.set(target.x, target.y, target.z + distance);
+  camera.lookAt(target);
+  camera.updateProjectionMatrix();
+
+  return { bounds, target, distance };
 }

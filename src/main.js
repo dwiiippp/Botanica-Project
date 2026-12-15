@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import './styles/main.css';
 import { createScene } from './core/Scene.js';
 import { createRenderer, getCanvasSize } from './core/Renderer.js';
-import { createCamera, fitCamera } from './core/Camera.js';
+import { createCamera, fitCamera, fitCameraToObject } from './core/Camera.js';
 import { GROWTH_DURATION, GrowthTimeline } from './flowers/Growth.js';
 import { SPECIMENS } from './flowers/Specimens.js';
 import { createBouquet } from './flowers/Bouquet.js';
@@ -125,12 +125,29 @@ function enterOrbitView() {
   document.body.classList.add('orbit-mode');
   document.querySelector('#orbit-viewer').removeAttribute('hidden');
 
-  const target = viewerMode === 'bouquet' ? new THREE.Vector3(0, 1.7, 0) : new THREE.Vector3(0, 1, 0);
-  orbitController = new OrbitCameraController(camera, canvas, target, {
-    minDistance: 2,
-    maxDistance: 10,
-  });
+  const { width, height } = getCanvasSize(canvas);
+  const compactViewport = width <= 820 || (width <= 1000 && height <= 500);
+  let target = viewerMode === 'bouquet' ? new THREE.Vector3(0, 1.7, 0) : new THREE.Vector3(0, 1, 0);
+  let options = { minDistance: 2, maxDistance: 10 };
+  if (compactViewport) {
+    const focusedObject = activeObject();
+    const growthAtEntry = growth.progress;
+    focusedObject.setGrowth(1);
+    focusedObject.group.updateWorldMatrix(true, true);
+    const frame = fitCameraToObject(camera, focusedObject.group, width, height);
+    focusedObject.setGrowth(growthAtEntry);
+    if (frame) {
+      target = frame.target;
+      options = {
+        minDistance: Math.max(2, frame.distance * 0.72),
+        maxDistance: frame.distance * 2.4,
+        maxPanDistance: Math.min(2.5, frame.distance * 0.3),
+      };
+    }
+  }
+  orbitController = new OrbitCameraController(camera, canvas, target, options);
   orbitController.onEscape = () => exitOrbitView({ restoreFocus: true });
+  handleResize();
 
   const previousFocus = document.activeElement;
   returnButton.focus();

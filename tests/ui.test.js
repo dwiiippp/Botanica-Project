@@ -85,3 +85,14 @@ test('orbit mode can focus the canvas without leaving landing controls exposed',
   assert.match(css, /\.orbit-toolbar/);
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
 });
+
+test('mobile focused viewer fits the active model bounds and derives zoom limits from the fit', async () => {
+  const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+  const css = await readFile(new URL('../src/styles/main.css', import.meta.url), 'utf8');
+  assert.match(main, /fitCameraToObject\(camera,\s*focusedObject\.group/);
+  assert.match(main, /width <= 820 \|\| \(width <= 1000 && height <= 500\)/);
+  assert.match(main, /minDistance:\s*Math\.max\(2,\s*frame\.distance\s*\*\s*0\.72\)/);
+  assert.match(main, /maxDistance:\s*frame\.distance\s*\*\s*2\.4/);
+  assert.match(css, /body\.orbit-mode\s+\.scene-shell\s*\{[^}]*height:\s*min\(calc\(100dvh\s*-\s*150px\),\s*128vw\)/s);
+  assert.match(css, /@media\s*\(max-height:\s*500px\)\s*and\s*\(max-width:\s*1000px\)/);
+});

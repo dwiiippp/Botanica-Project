@@ -297,6 +297,25 @@ body.orbit-mode .orbit-viewer { display: block; }
   body.orbit-mode .topbar { top: 10px; }
   body.orbit-mode .hero-footer { right: 18px; bottom: 10px; }
   body.orbit-mode .growth-replay { right: 18px; bottom: 8px; }
+  body.orbit-mode .scene-shell {
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    width: 100vw;
+    height: min(calc(100dvh - 150px), 128vw);
+    transform: translate(-50%, -50%);
+  }
+}
+
+@media (max-height: 500px) and (max-width: 1000px) {
+  body.orbit-mode .scene-shell {
+    inset: auto;
+    top: calc(50% + 24px);
+    left: 50%;
+    width: 100vw;
+    height: calc(100dvh - 150px);
+    transform: translate(-50%, -50%);
+  }
 }
 
 @media (max-width: 360px) {

@@ -8,7 +8,7 @@ import { createPetalMaterial } from '../src/flowers/PetalMaterial.js';
 import { MouseController } from '../src/interaction/MouseController.js';
 import { createScene } from '../src/core/Scene.js';
 import { SPECIMENS } from '../src/flowers/Specimens.js';
-import { createCamera, fitCamera } from '../src/core/Camera.js';
+import { createCamera, fitCamera, fitCameraToObject } from '../src/core/Camera.js';
 const spec = {base:'#65173b',middle:'#c63b78',tip:'#ff9cc3',phase:0.5};
 
 test('growth timing is normalized, bounded, and eases deterministically', () => {
@@ -406,6 +406,35 @@ test('mobile camera uses the dedicated portrait stage to give the bloom more of 
     assert.ok(camera.position.z <= 7.2, `${width}x${height} distance was ${camera.position.z}`);
     assert.ok(camera.position.y - 0.45 >= 1.6 && camera.position.y - 0.45 <= 2);
     assert.equal(camera.aspect, width / height);
+  }
+});
+
+test('focused camera fits the complete flower bounds in portrait and landscape stages', () => {
+  for (const specimen of SPECIMENS) {
+    const flower = specimen.create({ mobile: true });
+    flower.setGrowth(1);
+    flower.group.updateWorldMatrix(true, true);
+    const bounds = new THREE.Box3().setFromObject(flower.group);
+
+    for (const [width, height] of [[320, 410], [375, 481], [390, 500], [430, 551], [844, 250]]) {
+      const camera = createCamera();
+      const frame = fitCameraToObject(camera, flower.group, width, height);
+      camera.updateMatrixWorld(true);
+      const corners = [];
+      for (const x of [bounds.min.x, bounds.max.x]) {
+        for (const y of [bounds.min.y, bounds.max.y]) {
+          for (const z of [bounds.min.z, bounds.max.z]) corners.push(new THREE.Vector3(x, y, z).project(camera));
+        }
+      }
+      assert.ok(corners.every(({ x, y }) => Math.abs(x) < 1 && Math.abs(y) < 1), `${specimen.id} clips at ${width}x${height}`);
+      const verticalFill = Math.max(...corners.map(({ y }) => Math.abs(y)));
+      assert.ok(verticalFill >= 0.65 && verticalFill <= 0.75, `${specimen.id} fill at ${width}x${height} was ${verticalFill}`);
+      assert.ok(frame.distance > 0);
+      assert.ok(Math.abs(frame.target.distanceTo(bounds.getCenter(new THREE.Vector3()))) < 1e-8);
+      assert.equal(camera.aspect, width / height);
+      assert.equal(camera.fov, 42);
+    }
+    flower.dispose();
   }
 });
 
