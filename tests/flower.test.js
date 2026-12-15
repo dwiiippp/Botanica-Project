@@ -391,6 +391,32 @@ test('specimen camera framing gives the broad Dahlia more room than the compact 
   assert.ok(camera.position.z < dahliaDistance);
 });
 
+test('portrait camera framing keeps the complete specimen near the visual center', () => {
+  const camera = createCamera();
+  fitCamera(camera, 390, 410, 'camellia');
+  assert.ok(camera.position.z < 9.5, `portrait distance was ${camera.position.z}`);
+  assert.ok(camera.position.y - 0.45 >= 1.45 && camera.position.y - 0.45 <= 1.9);
+  assert.equal(camera.aspect, 390 / 410);
+});
+
+test('mobile camera uses the dedicated portrait stage to give the bloom more of the frame', () => {
+  for (const [width, height] of [[320, 280], [375, 308], [390, 320], [430, 353], [768, 520]]) {
+    const camera = createCamera();
+    fitCamera(camera, width, height, 'camellia');
+    assert.ok(camera.position.z <= 7.2, `${width}x${height} distance was ${camera.position.z}`);
+    assert.ok(camera.position.y - 0.45 >= 1.6 && camera.position.y - 0.45 <= 2);
+    assert.equal(camera.aspect, width / height);
+  }
+});
+
+test('desktop camera retains the editorial side offset and original distance', () => {
+  const camera = createCamera();
+  fitCamera(camera, 1380, 768, 'camellia');
+  assert.equal(camera.position.z, 8.7);
+  assert.ok(camera.position.x < 0);
+  assert.equal(camera.position.y - 0.45, 1.78);
+});
+
 test('switching specimens can release their unique geometry and material resources', () => {
   const flower = SPECIMENS.find(({ id }) => id === 'rose').create();
   const petalMesh = flower.petals[0].petal.children[0];

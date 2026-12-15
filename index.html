@@ -9,27 +9,32 @@
   </head>
   <body>
     <div class="app-shell" id="app-shell">
-      <div class="scene-shell" id="scene-stage">
-        <canvas id="scene" aria-label="Interactive featured flower. Use arrow keys to rotate, or choose View in 3D for camera controls." tabindex="0"></canvas>
-      </div>
-
       <main id="landing-view" class="landing-view">
         <section class="hero-section" id="hero" aria-labelledby="hero-title">
           <header class="topbar">
             <a class="wordmark" href="#hero" aria-label="Botanica home">BOTANICA<span>®</span></a>
-            <nav class="page-nav" aria-label="Main navigation">
+            <button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" hidden>
+              <span class="menu-icon" aria-hidden="true"></span><span>MENU</span>
+            </button>
+            <nav class="mobile-menu" id="mobile-menu" aria-label="Main navigation" hidden>
               <a href="#collection">Collection</a>
+              <span class="control-slot" id="motion-control-slot"><button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false">PAUSE MOTION</button></span>
+              <button class="mode-toggle" id="mode-toggle" type="button" aria-label="Switch to bouquet view">VIEW BOUQUET</button>
             </nav>
-            <button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false">PAUSE MOTION</button>
-            <button class="mode-toggle" id="mode-toggle" type="button" aria-label="Switch to bouquet view">VIEW BOUQUET</button>
             <div class="topbar-note">GENERATIVE BOTANICAL STUDY <i></i> <span id="specimen-number">001</span></div>
           </header>
 
-          <div class="hero-copy">
+          <div class="hero-intro">
             <p class="eyebrow">DIGITAL FLORA / VOL. 01</p>
-            <h1 id="hero-title">Nature, <em>reimagined.</em></h1>
+            <h1 id="hero-title"><span>Nature,</span><em>reimagined.</em></h1>
             <p class="description">A living study of form, light, and organic motion.<br />Built from mathematics. Brought to life with code.</p>
+          </div>
 
+          <div class="scene-shell" id="scene-stage">
+            <canvas id="scene" aria-label="Interactive featured flower. Use arrow keys to rotate, or choose View in 3D for camera controls." tabindex="0"></canvas>
+          </div>
+
+          <div class="hero-copy">
             <div class="featured-specimen" id="featured-viewer" aria-live="polite">
               <p class="featured-kicker">CURRENT SPECIMEN</p>
               <h2 id="specimen-name">Imperial Camellia</h2>
@@ -45,11 +50,12 @@
               <span class="specimen-position"><span id="specimen-number-inline">001</span> / 004</span>
               <button class="specimen-step" id="specimen-next" type="button" aria-label="Next flower">NEXT</button>
             </nav>
+            <div class="secondary-controls" id="secondary-controls" aria-label="Secondary flower controls"></div>
           </div>
 
           <footer class="hero-footer">
             <a class="interaction-hint" href="#collection"><span class="mouse-icon" aria-hidden="true"></span> MEET THE COLLECTION</a>
-            <button class="growth-replay" id="growth-replay" type="button" aria-label="Replay flower growth">REPLAY</button>
+            <span class="control-slot" id="replay-control-slot"><button class="growth-replay" id="growth-replay" type="button" aria-label="Replay flower growth">REPLAY</button></span>
             <div class="status"><span class="status-dot" aria-hidden="true"></span><span class="status-label">LAYERED SPECIMEN</span><span class="status-divider">/</span><span id="fps">LIVE</span></div>
           </footer>
         </section>

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import './styles/main.css';
 import { createScene } from './core/Scene.js';
-import { createRenderer } from './core/Renderer.js';
+import { createRenderer, getCanvasSize } from './core/Renderer.js';
 import { createCamera, fitCamera } from './core/Camera.js';
 import { GROWTH_DURATION, GrowthTimeline } from './flowers/Growth.js';
 import { SPECIMENS } from './flowers/Specimens.js';
@@ -11,6 +11,7 @@ import { MouseController } from './interaction/MouseController.js';
 import { OrbitCameraController } from './interaction/OrbitCameraController.js';
 
 const canvas = document.querySelector('#scene');
+const stage = document.querySelector('#scene-stage');
 const scene = createScene();
 const camera = createCamera();
 const renderer = createRenderer(canvas);
@@ -19,7 +20,7 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let specimenIndex = 0;
 const currentSpecimen = () => SPECIMENS[specimenIndex];
 let viewerMode = 'individual'; // 'individual' | 'bouquet'
-let flower = currentSpecimen().create({ mobile: window.innerWidth <= 820 });
+let flower = currentSpecimen().create({ mobile: stage.clientWidth <= 820 });
 let bouquet = null;
 scene.add(flower.group);
 let growth = new GrowthTimeline(currentSpecimen().growthDuration ?? GROWTH_DURATION, reducedMotion.matches ? 1 : 0);
@@ -30,6 +31,12 @@ let orbitController = null;
 let orbitActive = false;
 const motionToggle = document.querySelector('#motion-toggle');
 const modeToggle = document.querySelector('#mode-toggle');
+const mobileMenuToggle = document.querySelector('#mobile-menu-toggle');
+const mobileMenu = document.querySelector('#mobile-menu');
+const secondaryControls = document.querySelector('#secondary-controls');
+const motionControlSlot = document.querySelector('#motion-control-slot');
+const replayControlSlot = document.querySelector('#replay-control-slot');
+const mobileLayout = window.matchMedia('(max-width: 820px)');
 const specimenName = document.querySelector('#specimen-name');
 const specimenBotanical = document.querySelector('#specimen-botanical');
 const specimenDescription = document.querySelector('#specimen-description');
@@ -44,8 +51,33 @@ const returnButton = document.querySelector('#return-to-collection');
 let motionPaused = reducedMotion.matches;
 let reducedMotionActive = reducedMotion.matches;
 
+function syncMobileLayout() {
+  const mobile = mobileLayout.matches;
+  const wasMobile = !mobileMenuToggle.hidden;
+  if (mobile && !wasMobile) mobileMenuToggle.setAttribute('aria-expanded', 'false');
+  mobileMenuToggle.hidden = !mobile;
+  if (mobile) {
+    mobileMenu.hidden = mobileMenuToggle.getAttribute('aria-expanded') !== 'true';
+  } else {
+    mobileMenuToggle.setAttribute('aria-expanded', 'true');
+    mobileMenu.hidden = false;
+  }
+  if (mobile) {
+    secondaryControls.append(motionToggle, replayButton);
+  } else {
+    motionControlSlot.append(motionToggle);
+    replayControlSlot.append(replayButton);
+  }
+}
+
+function closeMobileMenu({ restoreFocus = false } = {}) {
+  mobileMenuToggle.setAttribute('aria-expanded', 'false');
+  mobileMenu.hidden = true;
+  if (restoreFocus) mobileMenuToggle.focus();
+}
+
 const activeObject = () => (viewerMode === 'bouquet' ? bouquet : flower);
-const fitForMode = () => fitCamera(camera, canvas.clientWidth, canvas.clientHeight, viewerMode === 'bouquet' ? 'bouquet' : currentSpecimen().id);
+const fitForMode = () => fitCamera(camera, stage.clientWidth, stage.clientHeight, viewerMode === 'bouquet' ? 'bouquet' : currentSpecimen().id);
 
 function syncMotionToggle() {
   motionToggle.textContent = motionPaused ? 'RESUME MOTION' : 'PAUSE MOTION';
@@ -141,13 +173,13 @@ function switchViewerMode(targetMode) {
   const initialProgress = reducedMotionActive ? 1 : 0;
   if (viewerMode === 'bouquet') {
     growth = new GrowthTimeline(GROWTH_DURATION, initialProgress);
-    bouquet = createBouquet({ mobile: window.innerWidth <= 820 });
+    bouquet = createBouquet({ mobile: stage.clientWidth <= 820 });
     scene.add(bouquet.group);
     bouquet.setGrowth(growth.progress);
     showBouquetUI();
   } else {
     growth = new GrowthTimeline(currentSpecimen().growthDuration ?? GROWTH_DURATION, initialProgress);
-    flower = currentSpecimen().create({ mobile: window.innerWidth <= 820 });
+    flower = currentSpecimen().create({ mobile: stage.clientWidth <= 820 });
     scene.add(flower.group);
     flower.setGrowth(growth.progress);
     showIndividualUI();
@@ -210,10 +242,25 @@ function syncCollectionSelection() {
 syncMotionToggle();
 syncModeToggle();
 renderCollection();
+syncMobileLayout();
+mobileLayout.addEventListener('change', syncMobileLayout);
+mobileMenuToggle.addEventListener('click', () => {
+  const open = mobileMenuToggle.getAttribute('aria-expanded') !== 'true';
+  mobileMenuToggle.setAttribute('aria-expanded', String(open));
+  mobileMenu.hidden = !open;
+});
+mobileMenu.querySelector('a').addEventListener('click', () => closeMobileMenu());
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && mobileMenuToggle.getAttribute('aria-expanded') === 'true') {
+    closeMobileMenu({ restoreFocus: true });
+  }
+});
 viewIn3D.addEventListener('click', enterOrbitView);
 returnButton.addEventListener('click', () => exitOrbitView({ restoreFocus: true }));
 modeToggle.addEventListener('click', () => {
+  const menuWasOpen = mobileMenuToggle.getAttribute('aria-expanded') === 'true';
   switchViewerMode(viewerMode === 'individual' ? 'bouquet' : 'individual');
+  if (menuWasOpen) closeMobileMenu({ restoreFocus: true });
 });
 
 function selectSpecimen(index) {
@@ -228,7 +275,7 @@ function selectSpecimen(index) {
   const specimen = currentSpecimen();
   const initialProgress = reducedMotionActive ? 1 : motionPaused ? growth.progress : 0;
   flower.dispose();
-  flower = specimen.create({ mobile: window.innerWidth <= 820 });
+  flower = specimen.create({ mobile: stage.clientWidth <= 820 });
   scene.add(flower.group);
   growth = new GrowthTimeline(specimen.growthDuration ?? GROWTH_DURATION, initialProgress);
   flower.setGrowth(growth.progress);
@@ -315,17 +362,19 @@ function animate() {
 }
 
 function handleResize() {
-  const width = canvas.clientWidth;
-  const height = canvas.clientHeight;
+  const { width, height } = getCanvasSize(canvas);
+  if (!width || !height) return;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, width <= 820 ? 1.5 : 2));
+  renderer.setSize(width, height, false);
   if (orbitActive && orbitController) {
     orbitController.resize(width, height);
   } else {
-    fitForMode();
+    fitCamera(camera, width, height, viewerMode === 'bouquet' ? 'bouquet' : currentSpecimen().id);
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, width <= 820 ? 1.5 : 2));
-  renderer.setSize(width, height);
 }
 
+const stageResizeObserver = new ResizeObserver(handleResize);
+stageResizeObserver.observe(stage);
 window.addEventListener('resize', handleResize);
 handleResize();
 animate();

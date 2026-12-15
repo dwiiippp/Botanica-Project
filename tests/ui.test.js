@@ -33,6 +33,51 @@ test('landing page exposes the collection and accessible orbit entry and return 
   assert.match(html, /<button[^>]*id="return-to-collection"/);
 });
 
+test('mobile hero keeps copy and specimen controls in document flow around its canvas stage', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const css = await readFile(new URL('../src/styles/main.css', import.meta.url), 'utf8');
+  const hero = html.slice(html.indexOf('<section class="hero-section"'), html.indexOf('</section>', html.indexOf('<section class="hero-section"')));
+  assert.ok(hero.indexOf('class="topbar"') < hero.indexOf('class="hero-copy"'));
+  assert.ok(hero.indexOf('class="description"') < hero.indexOf('id="scene-stage"'));
+  assert.ok(hero.indexOf('id="scene-stage"') < hero.indexOf('id="featured-viewer"'));
+  assert.doesNotMatch(css, /\.hero-copy\s*\{[^}]*top:\s*100vh/s);
+  assert.match(css, /\.scene-shell\s*\{[^}]*aspect-ratio:/s);
+});
+
+test('mobile header limits its first row to the wordmark and menu trigger', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const css = await readFile(new URL('../src/styles/main.css', import.meta.url), 'utf8');
+  const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+  const header = html.slice(html.indexOf('<header class="topbar">'), html.indexOf('</header>', html.indexOf('<header class="topbar">')));
+  assert.match(header, /class="wordmark"/);
+  assert.match(header, /id="mobile-menu-toggle"/);
+  assert.match(main, /secondaryControls\.append\(motionToggle, replayButton\)/);
+  assert.match(css, /\.topbar\s*\{[^}]*grid-template-columns:\s*1fr auto/s);
+  assert.match(css, /\.topbar-note\s*\{[^}]*display:\s*none/s);
+});
+
+test('mobile menu owns collection and bouquet navigation while motion controls share a secondary area', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const css = await readFile(new URL('../src/styles/main.css', import.meta.url), 'utf8');
+  const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+  const header = html.slice(html.indexOf('<header class="topbar">'), html.indexOf('</header>', html.indexOf('<header class="topbar">')));
+  const secondary = html.slice(html.indexOf('class="secondary-controls"'), html.indexOf('</div>', html.indexOf('class="secondary-controls"')));
+  assert.match(header, /id="mobile-menu-toggle"[^>]*aria-controls="mobile-menu"/);
+  assert.match(header, /id="mobile-menu"[^>]*hidden/);
+  assert.match(header, /id="mode-toggle"/);
+  assert.match(main, /secondaryControls\.append\(motionToggle, replayButton\)/);
+  assert.ok(html.indexOf('class="specimen-nav"') < html.indexOf('class="secondary-controls"'));
+  assert.match(main, /mobileMenuToggle\.addEventListener\('click'/);
+  assert.match(main, /event\.key === 'Escape'[\s\S]*closeMobileMenu\(\{ restoreFocus: true \}\)/);
+  assert.match(main, /mobileMenu\.querySelector\('a'\)\.addEventListener\('click'/);
+  assert.match(main, /secondaryControls\.append\(motionToggle, replayButton\)/);
+  assert.match(main, /motionControlSlot\.append\(motionToggle\)/);
+  assert.match(main, /replayControlSlot\.append\(replayButton\)/);
+  assert.match(css, /\[hidden\]\s*\{[^}]*display:\s*none/s);
+  assert.match(css, /\.secondary-controls\s*\{[^}]*grid-template-columns:\s*repeat\(2/s);
+  assert.doesNotMatch(css, /\.secondary-controls\s*>\s*button\s*\{[^}]*position:\s*absolute/s);
+});
+
 test('orbit mode can focus the canvas without leaving landing controls exposed', async () => {
   const css = await readFile(new URL('../src/styles/main.css', import.meta.url), 'utf8');
   assert.match(css, /body\.orbit-mode\s+\.scene-shell\s*\{[^}]*position:\s*fixed/s);

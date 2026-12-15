@@ -1,5 +1,13 @@
 import * as THREE from 'three';
 
+export function getCanvasSize(canvas) {
+  const bounds = canvas.getBoundingClientRect();
+  return {
+    width: bounds.width || canvas.clientWidth,
+    height: bounds.height || canvas.clientHeight,
+  };
+}
+
 export function createRenderer(canvas) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -8,8 +16,9 @@ export function createRenderer(canvas) {
     powerPreference: 'high-performance',
   });
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  const { width, height } = getCanvasSize(canvas);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, width <= 820 ? 1.5 : 2));
+  renderer.setSize(width, height, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.92;
