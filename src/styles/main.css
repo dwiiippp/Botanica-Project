@@ -239,8 +239,8 @@ body.orbit-mode .orbit-viewer { display: block; }
   .page-nav { display: none; }
   .topbar-note { grid-column: 1 / -1; grid-row: 2; justify-self: start; font-size: 8px; }
   .motion-toggle { grid-column: 2; grid-row: 1; min-height: 44px; }
-  .hero-section { min-height: 100vh; }
-  .hero-copy { top: 11%; left: 7%; width: 86%; transform: none; }
+  .hero-section { min-height: auto; display: grid; grid-template-rows: 100vh auto; }
+  .hero-copy { position: relative; top: auto; left: auto; z-index: 3; width: 100%; padding: 24px 18px; transform: none; background: linear-gradient(180deg, rgba(8,9,11,.95), var(--ink)); }
   .eyebrow { margin-bottom: 12px; font-size: 8px; }
   h1 { max-width: 10ch; font-size: clamp(43px, 11.8vw, 66px); }
   .description { max-width: 34ch; margin-top: 12px; font-size: 11px; line-height: 1.65; }
@@ -253,7 +253,7 @@ body.orbit-mode .orbit-viewer { display: block; }
   .view-in-3d { min-height: 44px; }
   .specimen-nav { min-height: 44px; margin-top: 10px; gap: 8px; }
   .specimen-step { min-width: 44px; }
-  .hero-footer { left: 18px; right: 18px; bottom: 10px; }
+  .hero-footer { position: relative; left: auto; right: auto; bottom: auto; padding: 18px; }
   .status { font-size: 7px; }
   .collection-section { padding: 76px 7% 28px; }
   .collection-heading { display: block; }
