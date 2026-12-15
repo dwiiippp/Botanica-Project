@@ -52,7 +52,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible { outline: 2px solid
 #scene:active { cursor: grabbing; }
 
 .landing-view { position: relative; z-index: 2; }
-.hero-section { position: relative; min-height: 100svh; overflow: clip; }
+.hero-section { position: relative; min-height: 100vh; overflow: clip; }
 .topbar, .hero-footer {
   position: absolute;
   z-index: 4;
@@ -232,14 +232,14 @@ body.orbit-mode .orbit-viewer { display: block; }
 }
 
 @media (max-width: 680px) {
-  .scene-shell { height: 100svh; background: radial-gradient(ellipse at 50% 63%, rgba(92,30,63,.18), transparent 43%), var(--ink); }
+  .scene-shell { height: 100vh; background: radial-gradient(ellipse at 50% 63%, rgba(92,30,63,.18), transparent 43%), var(--ink); }
   .scene-shell::after { background: linear-gradient(180deg, rgba(8,9,11,.88), rgba(8,9,11,.18) 39%, transparent 67%, rgba(8,9,11,.4)); }
   .topbar { top: 12px; left: 18px; right: 18px; display: grid; grid-template-columns: 1fr auto; gap: 10px; }
   .wordmark { font-size: 12px; }
   .page-nav { display: none; }
   .topbar-note { grid-column: 1 / -1; grid-row: 2; justify-self: start; font-size: 8px; }
   .motion-toggle { grid-column: 2; grid-row: 1; min-height: 44px; }
-  .hero-section { min-height: 100svh; }
+  .hero-section { min-height: 100vh; }
   .hero-copy { top: 11%; left: 7%; width: 86%; transform: none; }
   .eyebrow { margin-bottom: 12px; font-size: 8px; }
   h1 { max-width: 10ch; font-size: clamp(43px, 11.8vw, 66px); }
